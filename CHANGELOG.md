@@ -4,6 +4,7 @@
 
 - 2026-11-30 首次公开发布。
 - README 增加流程图和神经科学演示的示例输出（终端输出、分组和 RIS 片段），测试核对示例与实际输出一致。
+- 增加 GitHub Actions CI：在 Python 3.9 和 3.13 上用标准库 unittest 运行离线测试，不使用 secrets，不访问 PubMed。
 - 采用 MIT 许可证，加入 `LICENSE`，版权人为 crfRex。
 - 支持从本地 XML 或 PubMed 获取记录，保留作者和结构化摘要节标题。抓取结果附带来源清单，覆盖不同来源的结果须使用 `--force`。
 - 支持按记录 ID 合并抓取记录与 JSONL 或 CSV 格式的人工初判。RIS 增加作者、DOI 和 PMID 字段。

@@ -1,5 +1,7 @@
 # 通用文献检索、分诊、打标签与 RIS 导出工具
 
+[![CI](https://github.com/crfRex/neuro-lit-triage/actions/workflows/ci.yml/badge.svg)](https://github.com/crfRex/neuro-lit-triage/actions/workflows/ci.yml)
+
 本项目提供文献检索 → 分诊 → 打标签 → RIS 导出的工作流。代码通用于不同领域，由配置决定文献主题、阅读优先级和徽章。神经科学只用作演示领域。下文的分诊示例使用面包主题的玩具配置，PubMed 查询示例也使用这一领域的检索词。
 
 ## 安装
