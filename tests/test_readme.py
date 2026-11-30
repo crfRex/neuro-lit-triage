@@ -32,6 +32,7 @@ class ReadmeTests(unittest.TestCase):
                     )
 
             diffs = []
+            outputs = []
             for block in blocks:
                 result = subprocess.run(
                     ["sh", "-eu", "-c", block], cwd=checkout, capture_output=True, text=True,
@@ -39,6 +40,25 @@ class ReadmeTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 if result.stdout:
                     diffs.append(json.loads(result.stdout))
+                    outputs.append(result.stdout)
+
+            # The README example output must match what the demo commands produce.
+            example = readme.split("\n## 示例输出\n", 1)[1].split("\n## ", 1)[0]
+            texts = re.findall(r"^```text\n(.*?)^```$", example, re.MULTILINE | re.DOTALL)
+            self.assertEqual(len(texts), 3)
+            self.assertEqual(texts[0], outputs[-1])
+            demo_ris = (checkout / "data" / "demo_neuro.ris").read_text(encoding="utf-8")
+            groups = []
+            for record in demo_ris.split("\n\n"):
+                lines = record.splitlines()
+                if not lines:
+                    continue
+                rid = next(line[6:] for line in lines if line.startswith("ID  - "))
+                topic = next(line[6:] for line in lines if line.startswith("KW  - demoT_"))
+                read = next(line[6:] for line in lines if line.startswith("KW  - demoR"))
+                groups.append(f"{rid} {topic} {read}")
+            self.assertEqual(texts[1], "\n".join(groups) + "\n")
+            self.assertEqual(texts[2], demo_ris.split("\n\n", 1)[0].rstrip("\n") + "\n")
 
             for filename, keywords in (
                 ("toy.ris", ("proofing", "breadTopic_BK", "breadRead_3", "breadMethod_CR")),

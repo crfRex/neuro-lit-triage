@@ -54,6 +54,76 @@ PYTHONPATH=src python3 -m neuro_lit_triage diff --config configs/demo_neuro \
 
 `demo-01` 的 `use` 从 `["CF", "EP"]` 变为 `["CF"]`。
 
+## 示例输出
+
+以下输出来自在项目根目录实际运行上一节的神经科学演示命令，数据全部是虚构夹具。
+
+```mermaid
+flowchart LR
+    A[PubMed 检索或本地 XML] --> B[fetch：书目记录 JSONL]
+    B --> C[merge：并入人工初判]
+    C --> D[run：按配置规则修正初判]
+    D --> E[RIS：原始关键词加生成标签]
+    E --> F[EndNote 或 Zotero 按标签筛选]
+    D --> G[diff：比较两份规则的影响]
+```
+
+`run` 成功时不在终端打印内容，只写出 RIS。`diff` 的终端输出如下：
+
+```text
+[
+  {
+    "id": "demo-01",
+    "fields": {
+      "use": {
+        "old": [
+          "CF",
+          "EP"
+        ],
+        "new": [
+          "CF"
+        ]
+      }
+    }
+  }
+]
+```
+
+按生成的主题标签和阅读优先级标签查看每条记录的分组：
+
+```sh
+awk '/^ID/{id=$3} /^KW  - demoT_/{t=$3} /^KW  - demoR/{r=$3} /^ER/{print id, t, r}' data/demo_neuro.ris
+```
+
+```text
+demo-01 demoT_N02 demoR2
+demo-02 demoT_N03 demoR4
+demo-03 demoT_N04 demoR2
+demo-04 demoT_Z01 demoR1
+demo-05 demoT_Z01 demoR1
+demo-06 demoT_N01 demoR5
+```
+
+`data/demo_neuro.ris` 中第一条记录如下。原始关键词之后依次是阅读优先级、徽章、分组、主题、来源和置信度标签。
+
+```text
+TY  - JOUR
+ID  - demo-01
+TI  - [FICTIONAL] Release at active zones across bouton shapes
+AU  - Example, Author One
+DO  - 10.5555/demo-neuro-01
+KW  - active zone
+KW  - release
+KW  - demoR2
+KW  - demoU_CF
+KW  - demoU_EP
+KW  - demoG_N02
+KW  - demoT_N02
+KW  - demoSRC_fixed
+KW  - demoCONF_high
+ER  -
+```
+
 ## PubMed fetch
 
 ### 离线与预检
