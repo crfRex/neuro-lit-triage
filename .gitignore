@@ -1,0 +1,25 @@
+data/
+*.ris
+!/tests/fixtures/ris/demo_neuro.golden.ris
+!/tests/fixtures/ris/toy.golden.ris
+*.enl
+*.jsonl
+!/fixtures/demo_neuro/abstracts.jsonl
+!/fixtures/demo_neuro/judgments.jsonl
+!/fixtures/toy/abstracts.jsonl
+!/fixtures/toy/judgments.jsonl
+.env
+logs/
+*.log
+__pycache__/
+.venv/
+.DS_Store
+
+# Local Codex task and session artifacts
+/.round*-codex-prompt.md
+/.codex-round*-last.md
+/.codex-session*
+
+# Private pre-release scan inputs
+/scripts/.scan_allowlist.local
+/scripts/.scan_terms.local

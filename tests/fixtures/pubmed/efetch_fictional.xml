@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PubmedArticleSet>
+  <PubmedArticle>
+    <MedlineCitation>
+      <PMID>999999999991</PMID>
+      <Article>
+        <Journal>
+          <JournalIssue><PubDate><Year>2089</Year></PubDate></JournalIssue>
+          <Title>[FICTIONAL] Improbable Signals Quarterly</Title>
+        </Journal>
+        <ArticleTitle>[FICTIONAL] A <i>paper</i> fold follows a zigzag.</ArticleTitle>
+        <Abstract>
+          <AbstractText Label="METHODS" NlmCategory="METHODS">[FICTIONAL] A sheet of paper was folded along ink arrows.</AbstractText>
+          <AbstractText Label="RESULTS">[FICTIONAL] The ink arrows folded into a <i>zigzag</i>.</AbstractText>
+          <AbstractText NlmCategory="UNASSIGNED">[FICTIONAL] The sheet was made of recycled paper.</AbstractText>
+        </Abstract>
+        <AuthorList>
+          <Author><LastName>Papél</LastName><ForeName>Éloïse</ForeName><Initials>E</Initials></Author>
+          <Author><LastName>折紙</LastName><Initials>QZ</Initials></Author>
+          <Author><CollectiveName>Fictional Zigzag Collective</CollectiveName></Author>
+          <Author><LastName>Zigzag</LastName></Author>
+        </AuthorList>
+      </Article>
+      <MeshHeadingList>
+        <MeshHeading>
+          <DescriptorName>Paper Folds</DescriptorName>
+          <QualifierName>folding</QualifierName>
+        </MeshHeading>
+        <MeshHeading><DescriptorName>Ink Arrows</DescriptorName></MeshHeading>
+      </MeshHeadingList>
+    </MedlineCitation>
+    <PubmedData>
+      <ArticleIdList><ArticleId IdType="doi">10.0000/fictional.paper-fold</ArticleId></ArticleIdList>
+    </PubmedData>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation>
+      <PMID>999999999992</PMID>
+      <Article>
+        <Journal>
+          <JournalIssue><PubDate><MedlineDate>2090 Winter-2091 Spring</MedlineDate></PubDate></JournalIssue>
+          <Title>[FICTIONAL] Improbable Signals Quarterly</Title>
+        </Journal>
+        <ArticleTitle>[FICTIONAL] Notes on an invisible fold.</ArticleTitle>
+      </Article>
+    </MedlineCitation>
+  </PubmedArticle>
+  <PubmedBookArticle>
+    <BookDocument>
+      <PMID>999999999993</PMID>
+      <Book>
+        <BookTitle>[FICTIONAL] A Field Guide to Imaginary Folds.</BookTitle>
+        <PubDate><Year>2092</Year></PubDate>
+      </Book>
+      <AuthorList Type="authors"><Author><LastName>Fold</LastName><Initials>F</Initials></Author></AuthorList>
+      <AuthorList Type="editors"><Author><LastName>Paper</LastName><Initials>Z</Initials></Author></AuthorList>
+    </BookDocument>
+  </PubmedBookArticle>
+</PubmedArticleSet>

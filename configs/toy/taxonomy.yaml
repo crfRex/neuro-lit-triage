@@ -1,0 +1,23 @@
+topics:
+  BK:
+    name: 面包烘焙
+    definition: 面团发酵、整形与烘烤对面包成品的影响。
+  ST:
+    name: 面包储存
+    definition: 包装与保存条件对面包质地的影响。
+  X:
+    name: 范围外
+    definition: 与面包制作或保存无关的记录。
+scale:
+  1: 范围外。
+  2: 可作背景。
+  3: 直接涉及面包制作或保存。
+badges:
+  CR: 用包含重复测量的对照比较成品内部质地。
+tags:
+  R: breadRead_
+  use: breadMethod_
+  group: breadGroup_
+  topic: breadTopic_
+  src: breadSource_
+  conf: breadConfidence_

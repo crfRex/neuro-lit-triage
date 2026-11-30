@@ -1,0 +1,85 @@
+TY  - JOUR
+ID  - demo-01
+TI  - [FICTIONAL] Release at active zones across bouton shapes
+AU  - Example, Author One
+DO  - 10.5555/demo-neuro-01
+KW  - active zone
+KW  - release
+KW  - demoR2
+KW  - demoU_CF
+KW  - demoU_EP
+KW  - demoG_N02
+KW  - demoT_N02
+KW  - demoSRC_fixed
+KW  - demoCONF_high
+ER  -
+
+TY  - JOUR
+ID  - demo-02
+TI  - [FICTIONAL] Muscle signals at the larval NMJ
+AU  - Example, Author Two
+DO  - 10.5555/demo-neuro-02
+KW  - muscle signal
+KW  - demoR4
+KW  - demoU_CF
+KW  - demoG_N03
+KW  - demoT_N03
+KW  - demoSRC_fixed
+KW  - demoCONF_high
+ER  -
+
+TY  - JOUR
+ID  - demo-03
+TI  - [FICTIONAL] Compensation after a change in transmission
+AU  - Example, Author Three
+DO  - 10.5555/demo-neuro-03
+KW  - homeostasis
+KW  - demoR2
+KW  - demoU_EP
+KW  - demoG_N04
+KW  - demoT_N04
+KW  - demoSRC_fixed
+KW  - demoCONF_mid
+ER  -
+
+TY  - JOUR
+ID  - demo-04
+TI  - [FICTIONAL] A comparison of larval muscle outlines
+AU  - Example, Author Four
+DO  - 10.5555/demo-neuro-04
+KW  - muscle outlines
+KW  - demoR1
+KW  - demoU_CF
+KW  - demoG_Z01
+KW  - demoT_Z01
+KW  - demoSRC_fixed
+KW  - demoCONF_low
+ER  -
+
+TY  - JOUR
+ID  - demo-05
+TI  - [FICTIONAL] A layout exercise with sample cards
+AU  - Example, Author Five
+DO  - 10.5555/demo-neuro-05
+KW  - layout
+KW  - demoR1
+KW  - demoG_Z01
+KW  - demoT_Z01
+KW  - demoSRC_fixed
+KW  - demoCONF_mid
+ER  -
+
+TY  - JOUR
+ID  - demo-06
+TI  - [FICTIONAL] Bouton growth at the larval NMJ
+AU  - Example, Author Six
+DO  - 10.5555/demo-neuro-06
+KW  - bouton growth
+KW  - demoR5
+KW  - demoU_CF
+KW  - demoG_N01
+KW  - demoT_N01
+KW  - demoSRC_fixed
+KW  - demoCONF_high
+ER  -
+

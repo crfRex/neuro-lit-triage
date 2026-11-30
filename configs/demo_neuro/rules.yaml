@@ -1,0 +1,24 @@
+redirects:
+  N02:
+    larval_nmj: true
+    primary_focus: release
+relevance:
+  lowest: 1
+  fallback: 2
+  lowest_topics:
+    - Z01
+  promote_before_alt:
+    - N04
+  caps:
+    N03: 4
+badges:
+  limit: 2
+  priority:
+    - CF
+    - EM
+    - EP
+    - GM
+  lowest_exceptions:
+    Z01:
+      - CF
+      - EM

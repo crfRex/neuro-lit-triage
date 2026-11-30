@@ -1,0 +1,14 @@
+redirects: {}
+relevance:
+  lowest: 1
+  fallback: 2
+  lowest_topics:
+    - X
+  promote_before_alt: []
+  caps:
+    ST: 2
+badges:
+  limit: 1
+  priority:
+    - CR
+  lowest_exceptions: {}

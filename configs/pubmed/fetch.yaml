@@ -1,0 +1,5 @@
+tool: neuro-lit-triage
+email: your-email@example.com
+database: pubmed
+retmax: 20
+base_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils
