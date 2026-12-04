@@ -235,6 +235,18 @@ PYTHONPATH=src python3 -m neuro_lit_triage run --config configs/toy \
 
 RIS 导出将作者逐行写入 `AU`，DOI 写入 `DO`，PMID 写入 `AN`，有 PMID 时在 `UR` 附上 PubMed 条目链接。缺失的元数据字段省略。[导入实测](docs/import_tests.md)
 
+## 质量评测
+
+`eval_sample` 按最终阅读优先级分层抽样，生成不含模型输出的盲标表、独立的键文件和代码表。标签由使用者独立盲标，`eval_report` 据此生成带置信区间的私有报告。本工具只提供方法，不给出质量结论。
+
+```sh
+PYTHONPATH=src python3 -m neuro_lit_triage.eval_sample --config configs/demo_neuro \
+  --judgments fixtures/demo_neuro/judgments.jsonl --records fixtures/demo_neuro/abstracts.jsonl \
+  --out-dir data/eval-demo/
+```
+
+抽样、盲标规程、指标和命令的完整说明见[质量评测](docs/eval.md)。
+
 ## 已知问题
 
 EndNote 会拆开不带逗号的集体作者名、去掉标题末尾句号；Zotero 把 PMID 放在「档案位置」；两款软件都不保留 RIS 的 `ID`。详情与处理方法见[已知问题](docs/known_issues.md)。
