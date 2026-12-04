@@ -130,7 +130,7 @@ ER  -
 
 ### 离线与预检
 
-`--dry-run` 要求 `--query`，显示查询词、`retmax`、不计重试的预计请求数上限、节流和适用的大任务警告。预检不访问网络，也不写输出。实际命中数只能在线查询。联系邮箱缺失、使用占位值或保留域名时，预检仍会继续，并提示在线模式会拒绝抓取。
+`--dry-run` 显示查询词、`retmax`、不计重试的预计请求数上限、节流和适用的大任务警告。预检不访问网络，也不写输出。实际命中数只能在线查询。联系邮箱缺失、使用占位值或保留域名时，预检仍会继续，并提示在线模式会拒绝抓取。
 
 `--offline --from-xml PATH` 读取本地 efetch XML，无需查询词、邮箱或密钥，也不访问网络。它写出 `records.jsonl`、`public.jsonl`、输入 XML 的副本 `efetch-001.xml` 和来源清单 `manifest.json`。`--retmax` 用于在线查询和预检。请给离线演示与在线拉取使用各自的输出目录。
 
@@ -165,6 +165,42 @@ PYTHONPATH=src python3 -m neuro_lit_triage fetch \
 两种写入模式成功后都在输出目录保存本地 `manifest.json`，记录模式、时间戳、工具版本、检索命中数和实际写出的记录数。在线来源记录原始查询词和服务端地址的 SHA-256 摘要。离线来源记录 XML 文件名和内容的 SHA-256 摘要，检索命中数为 `null`。
 
 已有清单的模式或来源与本次不同，或清单无法读取时，默认拒绝覆盖。可换用新的输出目录，或加 `--force` 覆盖清单并写入本次结果。旧目录没有清单时沿用原有检查。同一目录同时只允许一个抓取进程写入。如果进程异常终止后留下 `.fetch-in-progress` 空目录，确认没有进程在使用该输出目录后，即可移除空目录并重试。
+
+### 增量抓取
+
+在线抓取和 `--offline --from-xml` 都可加 `--incremental`。在新目录执行以下离线命令两次：
+
+```sh
+PYTHONPATH=src python3 -m neuro_lit_triage fetch --offline --incremental \
+  --from-xml tests/fixtures/pubmed/efetch_fictional.xml --out-dir data/pubmed-incremental-demo
+```
+
+```text
+Listed 3 records, 0 already seen, fetched 3 new.
+Listed 3 records, 3 already seen, fetched 0 new.
+```
+
+`state.json` 保存最近一次运行的统计、已抓取 PMID 和已合并初判的 ID。每次增量抓取覆盖写入的 `records.jsonl` 和 `public.jsonl` 只包含本次新记录，示例第二次运行时两者均为空。`records-all.jsonl` 按 PMID 累积记录。有状态的目录会保留未覆盖的旧 XML 批次。常规抓取会保留已有状态文件并提示本次未更新状态。
+
+在线状态绑定检索式和服务端地址，离线状态可以接收不同 XML 文件。状态无效或来源冲突时，可另选输出目录，或加 `--force` 重建状态。在线增量只检查本次列出的 PMID。命中数大于列出数时，`--retmax` 范围外的新记录需要提高上限才能纳入检查。
+
+给 `merge` 加 `--state data/pubmed-incremental-demo/state.json`，并将 `--records` 指向该目录的 `records-all.jsonl`。合并会跳过状态中已有初判的 ID，报告跳过数，并在成功后登记本次合并的 ID。
+
+### 检索式检查
+
+在线抓取、`--dry-run` 和 `check-query` 都支持在 `fetch.yaml` 中配置 `query: 'bread[tiab] OR flour[tiab]'`。`--query` 可覆盖配置，未配置 `query` 时须提供 `--query`。
+
+```sh
+PYTHONPATH=src python3 -m neuro_lit_triage check-query --query 'bread and flour[loaf]'
+```
+
+```text
+WARNING lowercase-operator 6: Boolean operators should be uppercase: AND.
+WARNING unknown-field-tag 15: Unknown field tag in this check's list of common tags. PubMed supports additional tags.
+Query check: 0 error(s), 2 warning(s).
+```
+
+提示位置从 0 起按字符计数。发现语法错误时退出码为 `1`，只有警告时为 `0`。在线抓取和预检也会在发出请求前执行本地检查。`check-query --online` 在本地检查通过后请求 PubMed 命中数、检索式翻译和响应提示，沿用在线抓取的联系邮箱与密钥设置，不写文件。
 
 Courtesy of the U.S. National Library of Medicine
 

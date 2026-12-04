@@ -54,6 +54,8 @@ def load_pubmed_config(path):
     _require(_nonempty_text(tool) and not any(char.isspace() for char in tool),
              f"{path}: tool must be a nonempty string without whitespace")
     _require(config.get("database") == "pubmed", f"{path}: database must be pubmed")
+    if "query" in config:
+        _require(_nonempty_text(config["query"]), f"{path}: query must be a nonempty string")
 
     config.setdefault("retmax", 20)
     base_url = config.setdefault("base_url", "https://eutils.ncbi.nlm.nih.gov/entrez/eutils")
@@ -66,6 +68,19 @@ def load_pubmed_config(path):
     _require(parts.scheme in ("http", "https") and parts.hostname and parts.username is None
              and "?" not in base_url and "#" not in base_url, message)
     return config
+
+
+class MissingQueryError(ValueError):
+    pass
+
+
+def resolve_query(config, override):
+    query = config.get("query") if override is None else override
+    if query is None:
+        raise MissingQueryError("--query is required when fetch.yaml has no query")
+    if not _nonempty_text(query):
+        raise ValueError("--query must be nonempty")
+    return query
 
 
 def load_taxonomy(path, *, content=None):
