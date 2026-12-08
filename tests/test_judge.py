@@ -44,7 +44,7 @@ else:
     print('Preface {"id": "discarded"}')
     print("```json")
     print(json.dumps(dict(id=str(record["id"]), topic="BK", alt="ST", R="3",
-                          use=["CR", "CR"], conf="mid", why="Fictional reason",
+                          use=["CR", "CR"], conf="mid", why=("Mentions quota and 429 in a valid answer" if mode == "valid_quota_text" else "Fictional reason"),
                           why_use="Fictional badge reason")))
     print("```")
 '''
@@ -188,6 +188,11 @@ class JudgeTests(unittest.TestCase):
         self.assertEqual([row["id"] for row in self.rows()], ["row-a", "row-b", "row-c"])
         self.assertEqual(len(self.calls()), 4)
         self.assertEqual(sorted(path.name for path in self.raw.iterdir()), ["1.txt", "2.txt", "3.txt", "4.txt"])
+
+    def test_quota_words_in_a_valid_judgment_do_not_stop_the_run(self):
+        self.runner["env"] = {"FAKE_MODE": "valid_quota_text"}
+        self.assertEqual(self.run_judge(), 0)
+        self.assertEqual([row["status"] for row in self.rows()], ["ok", "ok", "ok"])
 
     def test_dry_run_and_path_guards(self):
         self.prompt.write_text("Fictional template", encoding="utf-8")

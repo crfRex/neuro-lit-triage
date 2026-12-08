@@ -233,6 +233,11 @@ def _portable_argument(arg):
     return prefix + equals + value if equals else value
 
 
+def _quota_hit(runner, stdout, stderr):
+    return any(pattern.casefold() in stream.casefold() for pattern in runner["quota_patterns"]
+               for stream in (stdout, stderr))
+
+
 def _judge_records(args, runner, taxonomy, template, records, out, raw_dir, template_hash, counts,
                    needs_newline):
     calls = 0
@@ -253,16 +258,20 @@ def _judge_records(args, runner, taxonomy, template, records, out, raw_dir, temp
                 stdout, stderr = _as_text(stdout), _as_text(stderr)
                 if raw_dir is not None:
                     raw_number = _save_raw(raw_dir, raw_number, stdout)
-                if any(pattern.casefold() in stream.casefold() for pattern in runner["quota_patterns"]
-                       for stream in (stdout, stderr)):
-                    print("Quota or rate limit reached. Resume with --resume.", file=sys.stderr)
-                    return 3
                 if error is not None:
+                    if _quota_hit(runner, stdout, stderr):
+                        print("Quota or rate limit reached. Resume with --resume.", file=sys.stderr)
+                        return 3
                     result = {"status": "call_error", "error": error}
                     break
                 try:
                     judgment = parse_judgment(stdout, record["id"], taxonomy)
                 except ValueError as exc:
+                    # Quota patterns are only checked on failed output, so a valid judgment
+                    # that happens to contain a pattern (for example inside an id) is kept.
+                    if _quota_hit(runner, stdout, stderr):
+                        print("Quota or rate limit reached. Resume with --resume.", file=sys.stderr)
+                        return 3
                     result = {"status": "parse_error", "error": str(exc)}
                     if args.max_calls is not None and calls >= args.max_calls:
                         break
