@@ -247,6 +247,8 @@ PYTHONPATH=src python3 -m neuro_lit_triage.eval_sample --config configs/demo_neu
 
 抽样、盲标规程、指标和命令的完整说明见[质量评测](docs/eval.md)。
 
+也可以按 DOI 从 PubMed 取得书目信息和摘要，逐条交给另一个命令行模型评委判定（`judge`），再用 `agreement` 比较两个判断来源（含少量人工盲标）之间的一致性。见[模型评委与交叉一致性](docs/eval.md#模型评委与交叉一致性)。
+
 ## 已知问题
 
 EndNote 会拆开不带逗号的集体作者名、去掉标题末尾句号；Zotero 把 PMID 放在「档案位置」；两款软件都不保留 RIS 的 `ID`。详情与处理方法见[已知问题](docs/known_issues.md)。

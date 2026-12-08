@@ -30,19 +30,19 @@ UNSURE_VALUES = {"y", "yes", "1", "true"}
 Z_95 = NormalDist().inv_cdf(0.975)
 
 
-def resolve_output_directory(path, force):
+def resolve_output_directory(path, force, *, option="--out-dir", override="--force"):
     try:
         directory = path.resolve()
     except RuntimeError as exc:
-        raise ValueError(f"--out-dir could not be resolved: {exc}") from None
+        raise ValueError(f"{option} could not be resolved: {exc}") from None
     if not force and not directory.is_relative_to(DATA_DIR):
-        raise ValueError("--out-dir must resolve inside the repository's data/ directory. "
-                         "Use --force to override.")
+        raise ValueError(f"{option} must resolve inside the repository's data/ directory. "
+                         f"Use {override} to override.")
     return directory
 
 
-def write_outputs(outputs, *, force=False, inputs=()):
-    """Check all destinations before creating any output."""
+def check_output_files(outputs, *, force=False, inputs=()):
+    """Resolve and check all destinations before creating any output."""
     try:
         paths = [path.resolve() for path in outputs]
         sources = {path.resolve() for path in inputs}
@@ -51,7 +51,8 @@ def write_outputs(outputs, *, force=False, inputs=()):
     if len(set(paths)) != len(paths):
         raise ValueError("output files must be distinct")
     for original, path in zip(outputs, paths):
-        if path in sources or (path.exists() and any(path.samefile(source) for source in sources)):
+        if path in sources or (path.exists() and any(path.samefile(source) for source in sources
+                                                     if source.exists())):
             raise ValueError(f"output file would overwrite an input: {original.name}")
         if original.is_symlink():
             raise ValueError(f"output file must not be a symbolic link: {original.name}")
@@ -65,6 +66,11 @@ def write_outputs(outputs, *, force=False, inputs=()):
         for index, path in enumerate(existing):
             if any(path.samefile(other) for other in existing[:index]):
                 raise ValueError("output files must be distinct")
+    return paths
+
+
+def write_outputs(outputs, *, force=False, inputs=()):
+    paths = check_output_files(outputs, force=force, inputs=inputs)
     for path, content in zip(paths, outputs.values()):
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("wb" if force else "xb") as destination:
@@ -399,6 +405,17 @@ def _badges(text, codes, *, human):
     return frozenset(_code(token, codes, field) for token in tokens)
 
 
+def parse_label_fields(row, scale, topics, badges):
+    """Read an annotation's judgment fields independently of any sampling key."""
+    level, topic, badge_text = (row[field].strip() for field in LABEL_FIELDS)
+    if not any((level, topic, badge_text)):
+        return None
+    if not all((level, topic, badge_text)):
+        raise ValueError("R_true, topic_true, and badges_true must all be filled or all be blank")
+    return (_level(level, scale, "R_true", decimal=True), _code(topic, topics, "topic_true"),
+            _badges(badge_text, badges, human=True))
+
+
 def load_key(path, taxonomy):
     topics, badges = _label_codes(taxonomy)
     scale = taxonomy["scale"]
@@ -483,16 +500,11 @@ def load_labels(path, key, taxonomy, *, exclude_unsure=False):
             if row["id"] != model.identifier:
                 raise ValueError(f"id mismatch for sample_no {number}")
             seen.add(number)
-            level, topic, badge_text = (row[field].strip() for field in LABEL_FIELDS)
-            if not any((level, topic, badge_text)):
+            fields = parse_label_fields(row, taxonomy["scale"], topics, badges)
+            if fields is None:
                 unannotated += 1
                 continue
-            if not all((level, topic, badge_text)):
-                raise ValueError("R_true, topic_true, and badges_true must all be filled or all be blank")
-            annotation = Annotation(
-                model, _level(level, taxonomy["scale"], "R_true", decimal=True),
-                _code(topic, topics, "topic_true"), _badges(badge_text, badges, human=True),
-            )
+            annotation = Annotation(model, *fields)
             flagged = row.get("unsure", "").strip().casefold() in UNSURE_VALUES
             unsure += flagged
             if not (flagged and exclude_unsure):

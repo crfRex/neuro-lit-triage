@@ -8,3 +8,4 @@
 - `ris.py` 输出带标签和原有关键词的 RIS。
 - `pubmed.py` 支持通过 E-utilities 拉取记录、离线预检请求计划，以及从本地 efetch XML 写出记录。两种写入模式使用相同的 JSONL 格式，`public.jsonl` 仅含 PMID、DOI 和 `labels`。
 - `evaluation.py` 实现分层抽样、标签校验、指标和置信区间计算。`eval_sample.py` 生成盲标表、独立键文件、代码表和抽样元数据，`eval_report.py` 读取独立盲标结果，生成私有 Markdown 报告及可选 JSON。
+- `pubmed_doi.py` 按 DOI 核验 PubMed 记录，`judge.py` 逐条调用外部评委命令（命令模板由配置文件给出），`agreement.py` 汇总判断来源之间的一致性。

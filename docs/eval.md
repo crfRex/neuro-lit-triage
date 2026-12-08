@@ -71,3 +71,51 @@ PYTHONPATH=src python3 -m neuro_lit_triage.eval_report --config configs/demo_neu
 ## 局限
 
 单标注者的标签反映其阅读判断。层内主题轮转可能改变样本相对于层总体的主题分布，按 `R` 加权无法补偿这种层内差异。存疑排除或挑选个别记录标注也可能改变层内分布。区间只反映已纳入记录在指定重采样方式下的变动，不检验对其他数据、配置或标注者的泛化。可优先为未覆盖或区间较宽的层增加独立盲标样本。
+
+## 模型评委与交叉一致性
+
+可用另一位模型评委独立判断同一批记录，再与现有判断做交叉核对。一致性反映这些来源在当前样本上的判断有多接近。各来源地位相同，判断是否妥当仍由使用者审阅。
+
+先准备包含 `id` 和 `doi` 的 CSV，并设置用于 PubMed 请求的 `NCBI_EMAIL`。已有访问密钥时可通过 `NCBI_API_KEY` 提供。查询后仅用 PubMed 返回的书目信息和摘要作为模型的记录材料。缺少 DOI、未能确认 PMID 或没有摘要的记录会被排除，并在查询结果中按状态统计。用 `pubmed_matches.csv` 核对排除原因，用 `pubmed_summary.json` 查看状态汇总及本次查询的原始响应文件清单。
+
+```sh
+PYTHONPATH=src python3 -m neuro_lit_triage.pubmed_doi --config configs/pubmed \
+  --input data/cross-check/doi.csv --out-dir data/cross-check/pubmed
+```
+
+从 PubMed 查询结果中读取 `pubmed_records.jsonl` 运行模型评委。命令逐条接收记录标识、标题、摘要、期刊、年份与关键词，可用 `--fields` 缩小字段范围。命令接收的记录数据中没有其他来源的判断。输入含判断列时默认报错，`--allow-extra-fields` 只允许读取带有这些列的文件，发送时仍过滤它们。可用 `--prompt-id-field pmid` 让评委看到 PMID，输出仍按原始 `id` 对齐。运行前在仓库以外创建空临时目录，将它配置为评委命令的工作目录。
+
+将以下占位内容保存为运行配置。用实际的可执行文件、模型标识和临时目录替换尖括号字段，并按所用命令的参数要求调整模板。采用文件传递提示词时，将 `prompt_via` 设为 `file`，并在命令参数中加入 `{prompt_file}`。
+
+```json
+{
+  "name": "<评委名称>",
+  "model": "<模型标识>",
+  "command": ["<cli>", "--print", "--model", "{model}"],
+  "prompt_via": "stdin",
+  "cwd": "<仓库以外的空临时目录>",
+  "env": {},
+  "quota_patterns": ["quota", "rate limit"]
+}
+```
+
+以下示例假定已准备 `data/taxonomy/` 中的分类和规则，以及 `data/cross-check/` 内的提示词和运行配置。先加 `--dry-run` 检查渲染出来的提示词。遇到配额限制会停止，可用 `--resume` 跳过已有有效输出的记录继续运行。元数据记录输入哈希和本次运行的状态汇总。追加 `--raw-dir` 可保留评委原始响应，供私下核对。
+
+```sh
+PYTHONPATH=src python3 -m neuro_lit_triage.judge --config data/taxonomy \
+  --prompt data/cross-check/prompt.md --runner data/cross-check/runner.json \
+  --records data/cross-check/pubmed/pubmed_records.jsonl --prompt-id-field pmid \
+  --out data/cross-check/second.jsonl
+```
+
+可请人工独立盲标一个小子集，作为第三个来源。允许仅标注其中部分行。待标行的标签字段全部留空，已标行填写完整。比较按每对来源共同具有有效判断的记录计算，并列出各侧缺失的标识。JSONL 默认应用配置规则，可用 `--no-correct` 指定跳过规则的来源。键文件和人工标注表按已有标签比较。需要查看来源分组时，提供带 `id` 的分组表及分组字段，也可指定样本编号来显示记录标识。
+
+```sh
+PYTHONPATH=src python3 -m neuro_lit_triage.agreement --config data/taxonomy \
+  --source first=data/cross-check/annotation_key.csv \
+  --source second=data/cross-check/second.jsonl \
+  --source human=data/cross-check/annotation_labels.csv \
+  --out data/cross-check/agreement.md --json data/cross-check/agreement.json
+```
+
+分组样本较少时报告会提示。比例使用 Wilson 区间，其他统计量使用按记录重采样的 bootstrap 百分位区间。原始响应、判断和报告均为私有材料，经所有者审阅后方可将结果写入 README 或简历。
